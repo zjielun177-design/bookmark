@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookmark.system.mapper.BookmarkTagMapper">
+    <resultMap type="BookmarkTag" id="BookmarkTagResult">
+        <id     property="tagId"        column="tag_id"        />
+        <result property="userId"       column="user_id"       />
+        <result property="name"         column="name"          />
+        <result property="createTime"   column="create_time"   />
+    </resultMap>
+
+    <sql id="selectBookmarkTagVo">
+        select tag_id, user_id, name, create_time
+        from bookmark_tag
+    </sql>
+
+    <select id="selectBookmarkTagList" parameterType="BookmarkTag" resultMap="BookmarkTagResult">
+        <include refid="selectBookmarkTagVo"/>
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="name != null and name != ''">
+                AND name like concat('%', #{name}, '%')
+            </if>
+        </where>
+    </select>
+    
+    <select id="selectBookmarkTagById" parameterType="Long" resultMap="BookmarkTagResult">
+        <include refid="selectBookmarkTagVo"/>
+        where tag_id = #{tagId}
+    </select>
+        
+    <insert id="insertBookmarkTag" parameterType="BookmarkTag" useGeneratedKeys="true" keyProperty="tagId">
+        insert into bookmark_tag
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="name != null">name,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="name != null">#{name},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBookmarkTag" parameterType="BookmarkTag">
+        update bookmark_tag
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null">name = #{name},</if>
+        </trim>
+        where tag_id = #{tagId}
+    </update>
+
+    <delete id="deleteBookmarkTagById" parameterType="Long">
+        delete from bookmark_tag where tag_id = #{tagId}
+    </delete>
+
+    <delete id="deleteBookmarkTagByIds" parameterType="Long">
+        delete from bookmark_tag where tag_id in 
+        <foreach item="tagId" collection="array" open="(" separator="," close=")">
+            #{tagId}
+        </foreach>
+    </delete>
+</mapper>

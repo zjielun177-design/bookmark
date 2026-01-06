@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bookmark.system.mapper.BookmarkItemMapper">
+    <resultMap type="BookmarkItem" id="BookmarkItemResult">
+        <id     property="itemId"       column="item_id"       />
+        <result property="userId"       column="user_id"       />
+        <result property="folderId"     column="folder_id"     />
+        <result property="title"        column="title"         />
+        <result property="url"          column="url"           />
+        <result property="remark"       column="remark"        />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateTime"   column="update_time"   />
+    </resultMap>
+
+    <sql id="selectBookmarkItemVo">
+        select item_id, user_id, folder_id, title, url, remark, create_time, update_time
+        from bookmark_item
+    </sql>
+
+    <select id="selectBookmarkItemList" parameterType="BookmarkItem" resultMap="BookmarkItemResult">
+        <include refid="selectBookmarkItemVo"/>
+        <where>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+            <if test="folderId != null">
+                AND folder_id = #{folderId}
+            </if>
+            <if test="title != null and title != ''">
+                AND title like concat('%', #{title}, '%')
+            </if>
+            <if test="url != null and url != ''">
+                AND url like concat('%', #{url}, '%')
+            </if>
+            <if test="itemIds != null and itemIds.length > 0">
+                AND item_id in
+                <foreach collection="itemIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="selectBookmarkItemById" parameterType="Long" resultMap="BookmarkItemResult">
+        <include refid="selectBookmarkItemVo"/>
+        where item_id = #{itemId}
+    </select>
+
+    <select id="selectBookmarkItemByFolderId" parameterType="Long" resultMap="BookmarkItemResult">
+        <include refid="selectBookmarkItemVo"/>
+        where folder_id = #{folderId}
+    </select>
+
+    <insert id="insertBookmarkItem" parameterType="BookmarkItem" useGeneratedKeys="true" keyProperty="itemId">
+        insert into bookmark_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            user_id,  <!-- 移除条件判断，确保必传 -->
+            folder_id,  <!-- 移除条件判断，确保必传 -->
+            <if test="title != null">title,</if>
+            <if test="url != null">url,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            #{userId},  <!-- 移除条件判断，确保必传 -->
+            #{folderId},  <!-- 移除条件判断，确保必传 -->
+            <if test="title != null">#{title},</if>
+            <if test="url != null">#{url},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBookmarkItem" parameterType="BookmarkItem">
+        update bookmark_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="folderId != null">folder_id = #{folderId},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where item_id = #{itemId}
+    </update>
+
+    <delete id="deleteBookmarkItemById" parameterType="Long">
+        delete from bookmark_item where item_id = #{itemId}
+    </delete>
+
+    <delete id="deleteBookmarkItemByIds" parameterType="Long">
+        delete from bookmark_item where item_id in
+        <foreach item="itemId" collection="array" open="(" separator="," close=")">
+            #{itemId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteBookmarkItemByFolderId" parameterType="Long">
+        delete from bookmark_item where folder_id = #{folderId}
+    </delete>
+</mapper>
